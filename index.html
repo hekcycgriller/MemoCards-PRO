@@ -146,7 +146,8 @@
           ${btn('↔ снять формат','removefmt:'+key,'Снять форматирование с выделенного текста')}
           ${btn('⁄ дробь','fraction:'+key,'Создать вертикальную дробь')}
           ${btn('＋ Картинка','img:'+key,'Картинка в текст')}
-          <div class="symbol-keyboard" style="width:100%">
+          <button type="button" class="secondary keyboard-toggle" data-keyboard-toggle="${key}" aria-expanded="false">⌨ Показать мат. клавиатуру</button>
+          <div class="symbol-keyboard" data-symbol-keyboard="${key}" style="width:100%" hidden>
             <div class="note">Греческие буквы</div>
             <div class="symbol-row">${upper}</div>
             <div class="symbol-row">${lower}</div>
@@ -310,6 +311,18 @@
         if(b)e.preventDefault();
     });
     document.addEventListener('click',e=>{
+        const keyboardToggle=e.target.closest('[data-keyboard-toggle]');
+        if(keyboardToggle){
+            const key=keyboardToggle.dataset.keyboardToggle;
+            const keyboard=document.querySelector(`[data-symbol-keyboard="${key}"]`);
+            if(keyboard){
+                const willOpen=keyboard.hidden;
+                keyboard.hidden=!willOpen;
+                keyboardToggle.setAttribute('aria-expanded',String(willOpen));
+                keyboardToggle.textContent=willOpen?'⌨ Скрыть мат. клавиатуру':'⌨ Показать мат. клавиатуру';
+            }
+            return;
+        }
         const action=e.target.closest('[data-action]')?.dataset.action;
         if(action){
             const parts=action.split(':');
