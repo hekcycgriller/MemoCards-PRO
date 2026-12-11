@@ -50,7 +50,7 @@
 </style>
 </head>
 <body>
-<header><h1>🧠 MemoCards PRO</h1><span class="sub">Текст + картинки прямо внутри текста</span></header>
+<header><h1>🧠 MemoCards PRO</h1><span class="sub">Текст + картинки прямо внутри текста</span><button class="danger" onclick="resetDeck()" style="margin-left:auto">Сбросить набор</button></header>
 <div class="wrap">
     <section id="editor" class="panel">
         <div class="row">
@@ -296,6 +296,15 @@
     }
     function esc(s){return String(s||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 
+    function resetDeck(){
+        sync();
+        if(!confirm('Внимание! Все карточки текущего набора будут удалены без возможности восстановления. Продолжить?'))return;
+        cards=[];
+        game=[];idx=0;right=0;wrong=0;history=[];
+        save();render();
+        $('game').style.display='none';$('result').style.display='none';$('editor').style.display='block';
+        toast('Все карточки набора удалены');
+    }
     function addCard(){cards.push(normalize({}));save();render();setTimeout(()=>document.querySelector('.card-editor:last-child .rich')?.focus(),50)}
     function find(id){return cards.find(c=>c.id===id)}
     function sync(){
