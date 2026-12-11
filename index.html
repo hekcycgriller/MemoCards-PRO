@@ -74,6 +74,7 @@
             <div class="face answer" id="aFace" onclick="flipByCard(event)"><div class="side-title">Ответ</div><div class="face-text" id="answer"></div></div>
             <div class="actions" id="flipActions"><button onclick="flip()">Показать ответ</button></div>
             <div class="actions" id="markActions" style="display:none">
+                <button class="secondary" onclick="flipBack()">↩ К вопросу</button>
                 <button onclick="mark(false)" class="danger">✕ Не угадал</button>
                 <button onclick="mark(true)">✓ Угадал</button>
             </div>
@@ -406,7 +407,7 @@
           <div class="setup-head"><h2>Настройка игры</h2><button type="button" class="secondary setup-close">×</button></div>
           <p>Сколько карточек включить в игру?</p>
           <div class="setup-info">Доступно: <strong>${max}</strong>${mand.length?` · Обязательных: <strong>${mand.length}</strong>`:''}</div>
-          <div class="setup-number-row"><button type="button" class="secondary setup-minus">−</button><input id="gameCardCount" type="number" inputmode="numeric" min="${min}" max="${max}" value="${initial}"><button type="button" class="secondary setup-plus">+</button></div>
+          <div class="setup-number-row"><button type="button" class="secondary setup-bound setup-min" style="width:auto;min-width:52px;padding:0 10px;font-size:13px">Мин.</button><button type="button" class="secondary setup-minus">−</button><input id="gameCardCount" type="number" inputmode="numeric" min="${min}" max="${max}" value="${initial}"><button type="button" class="secondary setup-plus">+</button><button type="button" class="secondary setup-bound setup-max" style="width:auto;min-width:52px;padding:0 10px;font-size:13px">Макс.</button></div>
           <div class="setup-actions"><button type="button" class="secondary setup-cancel">Отмена</button><button type="button" class="setup-start">▶ Начать игру</button></div>
         </div>`;
         document.body.appendChild(modal);
@@ -415,8 +416,10 @@
         const close=()=>modal.remove();
         modal.querySelector('.setup-close').onclick=close; modal.querySelector('.setup-cancel').onclick=close;
         modal.onclick=e=>{if(e.target===modal)close()};
+        modal.querySelector('.setup-min').onclick=()=>{input.value=min;clamp()};
         modal.querySelector('.setup-minus').onclick=()=>{input.value=Math.max(min,(parseInt(input.value,10)||initial)-1);clamp()};
         modal.querySelector('.setup-plus').onclick=()=>{input.value=Math.min(max,(parseInt(input.value,10)||initial)+1);clamp()};
+        modal.querySelector('.setup-max').onclick=()=>{input.value=max;clamp()};
         input.onchange=clamp;
         input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();modal.querySelector('.setup-start').click()}else if(e.key==='Escape')close()};
         modal.querySelector('.setup-start').onclick=()=>{const n=clamp();close();begin(n)};
@@ -440,9 +443,14 @@
         $('qFace').style.display='none';$('aFace').style.display='block';
         $('flipActions').style.display='none';$('markActions').style.display='flex';
     }
+    function flipBack(){
+        $('qFace').style.display='block';$('aFace').style.display='none';
+        $('flipActions').style.display='flex';$('markActions').style.display='none';
+    }
     function flipByCard(e){
         if(e.target.closest('img')) return;
         if($('qFace').style.display!=='none') flip();
+        else flipBack();
     }
     function mark(ok){
         if(ok)right++;else wrong++;history.push({card:game[idx],ok});
